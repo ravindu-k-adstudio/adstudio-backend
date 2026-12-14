@@ -26,10 +26,8 @@ const paymentSchema = new mongoose.Schema(
             type: String,
             enum: [
                 "starter",
-                "basic",
-                "growth",
-                "scale",
-                "lifetime"
+                "grow",
+                "scale"
             ],
             required: true
         },

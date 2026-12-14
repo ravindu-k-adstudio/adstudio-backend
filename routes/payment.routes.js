@@ -44,13 +44,7 @@ const PAYHERE_NOTIFY_URL =
 |
 */
 
-const PLAN_PRICES = {
-    starter: 7.00,
-    basic: 10.00,
-    growth: 19.99,
-    scale: 29.99,
-    lifetime: 99.99
-};
+const PLAN_PRICES = { starter: 10.00, grow: 29.99, scale: 100.00 };
 
 
 /*
@@ -772,32 +766,18 @@ router.post("/notify", async (req, res) => {
         user.hasPaid =
             true;
 
-        user.plan =
-            payment.plan;
-
-
-        /*
-         * Lifetime = unlimited.
-         *
-         * We do not store Infinity in MongoDB.
-         */
-        if (
-            payment.plan ===
-            "lifetime"
-        ) {
-
-            user.downloadCredits =
-                0;
-
-        } else {
-
-            user.downloadCredits =
-                PLANS[
-                    payment.plan
-                ].downloads;
+        user.plan = payment.plan;
+        const purchasedPlan = PLANS[payment.plan];
+        if (!purchasedPlan) {
+            console.error("Verified payment contains an unsupported plan:", payment.plan);
+            return res.status(400).send("Unsupported plan");
         }
-
-
+        user.downloadCredits = purchasedPlan.downloads;
+        user.aiGenerationCredits = purchasedPlan.generations;
+        user.subscriptionStartedAt = new Date();
+        const subscriptionEnd = new Date(user.subscriptionStartedAt);
+        subscriptionEnd.setMonth(subscriptionEnd.getMonth() + 1);
+        user.subscriptionExpiresAt = subscriptionEnd;
         await user.save();
 
 

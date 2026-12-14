@@ -1,6 +1,6 @@
 import express from "express";
 import Ad from "../models/Ad.js";
-import User from "../models/User.js";
+import AIAdGeneration from "../models/AIAdGeneration.js";
 import { protect } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
@@ -8,12 +8,23 @@ const router = express.Router();
 /* ---------------- SAVE AD ---------------- */
 router.post("/save", protect, async (req, res) => {
     try {
-        const { title, image, data, size, language } = req.body;
+        const { title, image, data, size, language, aiGenerationId } = req.body;
 
         if (!title || !image || !data) {
             return res.status(400).json({
                 message: "Title, image and canvas data required"
             });
+        }
+
+        if (aiGenerationId) {
+            const generation = await AIAdGeneration.findOne({
+                _id: aiGenerationId,
+                user: req.user.userId,
+                status: "completed"
+            }).select("_id");
+            if (!generation) {
+                return res.status(400).json({ message: "Invalid AI generation reference." });
+            }
         }
 
         const ad = await Ad.create({
@@ -22,12 +33,8 @@ router.post("/save", protect, async (req, res) => {
             image,
             data,
             size,
-            language
-        });
-
-        await User.findByIdAndUpdate(req.user.userId, {
-            $push: { ads: ad._id },
-
+            language,
+            aiGenerationId: aiGenerationId || null
         });
 
         res.status(201).json({ success: true, ad });
@@ -41,7 +48,7 @@ router.post("/save", protect, async (req, res) => {
 router.put("/:id", protect, async (req, res) => {
     try {
         const adId = req.params.id;
-        const { title, image, data, size, language } = req.body;
+        const { title, image, data, size, language, aiGenerationId } = req.body;
 
         if (!title || !image || !data) {
             return res.status(400).json({
@@ -55,12 +62,24 @@ router.put("/:id", protect, async (req, res) => {
             return res.status(404).json({ message: "Ad not found or not authorized" });
         }
 
+        if (aiGenerationId) {
+            const generation = await AIAdGeneration.findOne({
+                _id: aiGenerationId,
+                user: req.user.userId,
+                status: "completed"
+            }).select("_id");
+            if (!generation) {
+                return res.status(400).json({ message: "Invalid AI generation reference." });
+            }
+        }
+
         // Update the ad
         ad.title = title;
         ad.image = image;
         ad.data = data;
         ad.size = size;
         ad.language = language;
+        ad.aiGenerationId = aiGenerationId || null;
 
         await ad.save();
 

@@ -24,7 +24,13 @@ const adSchema = new mongoose.Schema(
         },
 
         size: String,
-        language: String
+        language: String,
+
+        aiGenerationId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "AIAdGeneration",
+            default: null
+        }
     },
     { timestamps: true }
 );

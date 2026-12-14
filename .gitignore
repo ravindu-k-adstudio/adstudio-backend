@@ -1,4 +1,7 @@
-node_modules
+node_modules/
 .env
-
-#  https://github.com/ravindu-k-adstudio/adstudio-backend.git
+.env.*
+!.env.example
+storage/
+uploads/
+npm-debug.log*

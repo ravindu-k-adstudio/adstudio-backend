@@ -8,13 +8,7 @@ import { protect } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-const VALID_PLANS = [
-    "starter",
-    "basic",
-    "growth",
-    "scale",
-    "lifetime"
-];
+const VALID_PLANS = ["starter", "grow", "scale"];
 
 
 /*
@@ -89,7 +83,10 @@ router.post("/signup", async (req, res) => {
 
                 hasPaid: false,
 
-                downloadCredits: 0
+                downloadCredits: 0,
+                aiGenerationCredits: 0,
+                subscriptionStartedAt: null,
+                subscriptionExpiresAt: null
             });
 
 
@@ -116,8 +113,10 @@ router.post("/signup", async (req, res) => {
                 email: user.email,
                 plan: user.plan,
                 hasPaid: user.hasPaid,
-                downloadCredits:
-                    user.downloadCredits
+                downloadCredits: user.downloadCredits,
+                aiGenerationCredits: user.aiGenerationCredits,
+                subscriptionStartedAt: user.subscriptionStartedAt,
+                subscriptionExpiresAt: user.subscriptionExpiresAt
             }
         });
 
@@ -198,8 +197,10 @@ router.post("/login", async (req, res) => {
                 email: user.email,
                 plan: user.plan,
                 hasPaid: user.hasPaid,
-                downloadCredits:
-                    user.downloadCredits
+                downloadCredits: user.downloadCredits,
+                aiGenerationCredits: user.aiGenerationCredits,
+                subscriptionStartedAt: user.subscriptionStartedAt,
+                subscriptionExpiresAt: user.subscriptionExpiresAt
             }
         });
 
@@ -247,8 +248,10 @@ router.get("/me", protect, async (req, res) => {
                 email: user.email,
                 plan: user.plan,
                 hasPaid: user.hasPaid,
-                downloadCredits:
-                    user.downloadCredits
+                downloadCredits: user.downloadCredits,
+                aiGenerationCredits: user.aiGenerationCredits,
+                subscriptionStartedAt: user.subscriptionStartedAt,
+                subscriptionExpiresAt: user.subscriptionExpiresAt
             }
         });
 

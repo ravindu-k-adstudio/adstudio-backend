@@ -46,10 +46,8 @@ const userSchema = new mongoose.Schema(
             type: String,
             enum: [
                 "starter",
-                "basic",
-                "growth",
-                "scale",
-                "lifetime"
+                "grow",
+                "scale"
             ],
             required: true,
             default: "starter"
@@ -68,22 +66,13 @@ const userSchema = new mongoose.Schema(
             default: false
         },
 
-        /*
-         * Number of paid Download/Share actions remaining.
-         *
-         * starter = 5
-         * basic = 7
-         * growth = 15
-         * scale = 40
-         *
-         * lifetime = 0 in the database because Lifetime is handled
-         * separately by checking user.plan === "lifetime".
-         */
-        downloadCredits: {
-            type: Number,
-            default: 0,
-            min: 0
-        }
+        /* Separate monthly allowances: AI generation rounds and export actions. */
+        downloadCredits: { type: Number, default: 0, min: 0 },
+        aiGenerationCredits: { type: Number, default: 0, min: 0 },
+        // One-time AI trial; claimed atomically by the generation endpoint.
+        freeAIGenerationUsed: { type: Boolean, default: false },
+        subscriptionStartedAt: { type: Date, default: null },
+        subscriptionExpiresAt: { type: Date, default: null }
     },
     {
         timestamps: true

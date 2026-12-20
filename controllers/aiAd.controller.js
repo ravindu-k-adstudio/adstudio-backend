@@ -41,6 +41,8 @@ function hasValidImageSignature(file) {
 function normalizeForm(body) {
     const form = {
         prompt: trimField(body.prompt, 1800),
+        businessType: trimField(body.businessType, 80),
+        language: trimField(body.language, 12),
         businessName: trimField(body.businessName, 80),
         productName: trimField(body.productName, 100),
         tagline: trimField(body.tagline, 120),
